@@ -6,9 +6,14 @@ services:
       POSTGRES_PASSWORD: record
       POSTGRES_DB: record
     ports:
-      - "5436:5432"
+      - "127.0.0.1:5436:5432"
     volumes:
       - record-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U record -d record"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   record-migrate:
     build:
@@ -20,12 +25,12 @@ services:
       DATABASE_URL: "postgres://record:record@record-postgres:5432/record?sslmode=disable"
     depends_on:
       record-postgres:
-        condition: service_started
+        condition: service_healthy
 
   record-server:
     build: .
     ports:
-      - "50055:50055"
+      - "127.0.0.1:50055:50055"
     environment:
       DATABASE_URL: "postgres://record:record@record-postgres:5432/record?sslmode=disable"
       MEMBERSHIP_ADDR: "membership:50052"
@@ -34,9 +39,14 @@ services:
       LOG_LEVEL: "info"
     depends_on:
       record-postgres:
-        condition: service_started
+        condition: service_healthy
       record-migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "grpc_health_probe -addr=:50055"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
 volumes:
   record-postgres-data:
