@@ -8,7 +8,6 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
-	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -233,5 +232,3 @@ func Down(ctx context.Context, pool *pgxpool.Pool, migrationsDir string) error {
 
 	return tx.Commit(ctx)
 }
-
-var _ = strings.TrimSpace

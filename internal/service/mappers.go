@@ -1,8 +1,6 @@
 package service
 
 import (
-	"time"
-
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -32,29 +30,6 @@ func recordToProto(r store.Record) *recordv1.Record {
 	}
 }
 
-func protoToCreateInput(req *recordv1.CreateRecordRequest, creatorID uuid.UUID, entityDefID uuid.UUID, orgID uuid.UUID) store.CreateRecordInput {
-	return store.CreateRecordInput{
-		ID:                 newServiceID(),
-		OrganizationID:     orgID,
-		EntityDefinitionID: entityDefID,
-		Data:               structToMap(req.GetData()),
-		OwnerID:            creatorID,
-		CreatorID:          creatorID,
-	}
-}
-
-func protoToUpdateInput(req *recordv1.UpdateRecordRequest) store.UpdateRecordInput {
-	input := store.UpdateRecordInput{
-		Data: structToMap(req.GetData()),
-	}
-	if req.OwnerId != nil && *req.OwnerId != "" {
-		if parsed, err := uuid.Parse(*req.OwnerId); err == nil {
-			input.OwnerID = &parsed
-		}
-	}
-	return input
-}
-
 func toProtoStruct(data map[string]any) *structpb.Struct {
 	fields := make(map[string]*structpb.Value, len(data))
 	for k, v := range data {
@@ -79,6 +54,14 @@ func toProtoValue(v any) *structpb.Value {
 		return structpb.NewBoolValue(val)
 	case nil:
 		return structpb.NewNullValue()
+	case map[string]any:
+		return structpb.NewStructValue(toProtoStruct(val))
+	case []any:
+		list := make([]*structpb.Value, 0, len(val))
+		for _, item := range val {
+			list = append(list, toProtoValue(item))
+		}
+		return structpb.NewListValue(&structpb.ListValue{Values: list})
 	default:
 		return structpb.NewStringValue(toString(v))
 	}
@@ -135,5 +118,3 @@ func toString(v any) string {
 		return ""
 	}
 }
-
-var _ = time.Time{}

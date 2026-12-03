@@ -98,5 +98,3 @@ func (s *RecordService) mapStoreError(method string, err error) error {
 }
 
 type userIDKey struct{}
-
-var _ = errors.Is

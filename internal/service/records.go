@@ -368,5 +368,3 @@ func (s *RecordService) publishEvent(ctx context.Context, event DomainEvent) {
 		s.logger.Warn("failed to publish audit event", "type", event.Type, "error", err)
 	}
 }
-
-var _ = fmt.Sprintf
