@@ -45,10 +45,8 @@ func (s *RecordService) CreateRecord(ctx context.Context, req *recordv1.CreateRe
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	ownerID := validation.OwnerID
-	if ownerID == uuid.Nil {
-		ownerID = userID
-	}
+	// Owner is always the authenticated user; ignore client-provided owner_id.
+	ownerID := userID
 
 	input := store.CreateRecordInput{
 		ID:                 newServiceID(),
@@ -144,6 +142,12 @@ func (s *RecordService) UpdateRecord(ctx context.Context, req *recordv1.UpdateRe
 	data, ownerID, err := ValidateUpdateData(req, fields)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	// Only the record's current owner (or the authenticated user assigning to
+	// themselves) may set owner_id. Arbitrary owner assignment is not allowed.
+	if ownerID != nil && *ownerID != userID {
+		return nil, status.Error(codes.PermissionDenied, "cannot assign record ownership to another user")
 	}
 
 	input := store.UpdateRecordInput{
