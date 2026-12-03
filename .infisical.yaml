@@ -1,0 +1,3 @@
+# Infisical project configuration for JiffyCRM dev environment.
+# Only the project ID is committed; secrets are fetched at runtime via the CLI.
+projectId: "jiffycrm"

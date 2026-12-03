@@ -1,0 +1,42 @@
+services:
+  record-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: record
+      POSTGRES_PASSWORD: record
+      POSTGRES_DB: record
+    ports:
+      - "5436:5432"
+    volumes:
+      - record-postgres-data:/var/lib/postgresql/data
+
+  record-migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    entrypoint: ["/usr/local/bin/record-migrate"]
+    environment:
+      DATABASE_URL: "postgres://record:record@record-postgres:5432/record?sslmode=disable"
+    depends_on:
+      record-postgres:
+        condition: service_started
+
+  record-server:
+    build: .
+    ports:
+      - "50055:50055"
+    environment:
+      DATABASE_URL: "postgres://record:record@record-postgres:5432/record?sslmode=disable"
+      MEMBERSHIP_ADDR: "membership:50052"
+      ENTITY_ADDR: "entity:50054"
+      GRPC_PORT: "50055"
+      LOG_LEVEL: "info"
+    depends_on:
+      record-postgres:
+        condition: service_started
+      record-migrate:
+        condition: service_completed_successfully
+
+volumes:
+  record-postgres-data:
