@@ -144,10 +144,16 @@ func (s *RecordService) UpdateRecord(ctx context.Context, req *recordv1.UpdateRe
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	// Only the record's current owner (or the authenticated user assigning to
-	// themselves) may set owner_id. Arbitrary owner assignment is not allowed.
+	// Owner is always the authenticated user on create; on update the
+	// existing owner is preserved unless the client explicitly sets it back
+	// to themselves. Arbitrary owner assignment to another user is rejected.
 	if ownerID != nil && *ownerID != userID {
 		return nil, status.Error(codes.PermissionDenied, "cannot assign record ownership to another user")
+	}
+
+	// Client omitted owner_id: keep the existing owner rather than clearing it.
+	if ownerID == nil {
+		ownerID = &existing.OwnerID
 	}
 
 	input := store.UpdateRecordInput{
