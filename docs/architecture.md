@@ -78,3 +78,21 @@ Every RPC follows the same pipeline:
   `organization_id` from the request, verified by the caller's membership context.
 - Services never share databases. record-service owns the `record` database.
 - No cross-tenant joins. Ever.
+
+## MCP (Agent Tool Discovery)
+
+record-service implements `MCPDescribe` (from `mcp.v1.MCPService`) so AI agents
+can discover and invoke record CRUD tools. Each tool declares:
+
+- **Name** — the tool identifier (`CreateRecord`, `GetRecord`, `UpdateRecord`,
+  `DeleteRecord`, `ListRecords`)
+- **Description** — human-readable description for the agent
+- **Schema** — JSON Schema (Draft 2020-12) describing the input parameters
+- **RequiresPermission** — always `true` for record tools
+- **PermissionCode** — the corresponding `record.*` code checked via membership
+
+Field descriptions come from entity-service (`field_definition.description`);
+record-service only advertises agent-callable record operations. Agents set
+`strip_sensitive = true` on any tool invocation to have `is_sensitive` fields
+stripped from responses.
+

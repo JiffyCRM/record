@@ -12,6 +12,7 @@ PROTO_DIR="api/proto/record/v1"
 echo "Generating Go stubs from $PROTO_DIR/record.proto..."
 protoc \
   --proto_path=api/proto \
+  --proto_path=../mcp-proto/api/proto \
   --proto_path=/usr/include \
   --go_out=api --go_opt=paths=source_relative \
   --go-grpc_out=api --go-grpc_opt=paths=source_relative \

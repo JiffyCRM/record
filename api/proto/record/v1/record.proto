@@ -7,6 +7,7 @@ option go_package = "github.com/JiffyCRM/record/api/record/v1;recordv1";
 import "google/protobuf/empty.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "mcp/v1/mcp.proto";
 
 // ---------------------------------------------------------------------------
 // Record (DML)
@@ -154,6 +155,23 @@ message ListSortableFieldsResponse {
 }
 
 // ---------------------------------------------------------------------------
+// MCP tool discovery
+// ---------------------------------------------------------------------------
+
+// MCPDescribeRequest mirrors mcp.v1.MCPDescribeRequest but is declared here
+// for clarity; the implementation delegates to the mcp.v1 contract.
+message MCPDescribeRequest {
+  string organization_id = 1;
+  string user_id = 2;
+}
+
+message MCPDescribeResponse {
+  repeated mcp.v1.ToolDefinition tools = 1;
+  string server_version = 2;
+  int64 generated_at = 3;
+}
+
+// ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
 
@@ -170,4 +188,7 @@ service RecordService {
   // Frontend metadata for dynamic filter/sort UIs
   rpc ListFilterableFields(ListFilterableFieldsRequest) returns (ListFilterableFieldsResponse);
   rpc ListSortableFields(ListSortableFieldsRequest) returns (ListSortableFieldsResponse);
+
+  // MCP tool discovery for AI agents
+  rpc MCPDescribe(MCPDescribeRequest) returns (MCPDescribeResponse);
 }

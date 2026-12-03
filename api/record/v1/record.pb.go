@@ -7,6 +7,7 @@
 package recordv1
 
 import (
+	v1 "github.com/JiffyCRM/mcp-proto/api/mcp/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -1144,11 +1145,125 @@ func (x *ListSortableFieldsResponse) GetFields() []*SortableField {
 	return nil
 }
 
+// MCPDescribeRequest mirrors mcp.v1.MCPDescribeRequest but is declared here
+// for clarity; the implementation delegates to the mcp.v1 contract.
+type MCPDescribeRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	OrganizationId string                 `protobuf:"bytes,1,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MCPDescribeRequest) Reset() {
+	*x = MCPDescribeRequest{}
+	mi := &file_record_v1_record_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MCPDescribeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MCPDescribeRequest) ProtoMessage() {}
+
+func (x *MCPDescribeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_record_v1_record_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MCPDescribeRequest.ProtoReflect.Descriptor instead.
+func (*MCPDescribeRequest) Descriptor() ([]byte, []int) {
+	return file_record_v1_record_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *MCPDescribeRequest) GetOrganizationId() string {
+	if x != nil {
+		return x.OrganizationId
+	}
+	return ""
+}
+
+func (x *MCPDescribeRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type MCPDescribeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tools         []*v1.ToolDefinition   `protobuf:"bytes,1,rep,name=tools,proto3" json:"tools,omitempty"`
+	ServerVersion string                 `protobuf:"bytes,2,opt,name=server_version,json=serverVersion,proto3" json:"server_version,omitempty"`
+	GeneratedAt   int64                  `protobuf:"varint,3,opt,name=generated_at,json=generatedAt,proto3" json:"generated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MCPDescribeResponse) Reset() {
+	*x = MCPDescribeResponse{}
+	mi := &file_record_v1_record_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MCPDescribeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MCPDescribeResponse) ProtoMessage() {}
+
+func (x *MCPDescribeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_record_v1_record_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MCPDescribeResponse.ProtoReflect.Descriptor instead.
+func (*MCPDescribeResponse) Descriptor() ([]byte, []int) {
+	return file_record_v1_record_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *MCPDescribeResponse) GetTools() []*v1.ToolDefinition {
+	if x != nil {
+		return x.Tools
+	}
+	return nil
+}
+
+func (x *MCPDescribeResponse) GetServerVersion() string {
+	if x != nil {
+		return x.ServerVersion
+	}
+	return ""
+}
+
+func (x *MCPDescribeResponse) GetGeneratedAt() int64 {
+	if x != nil {
+		return x.GeneratedAt
+	}
+	return 0
+}
+
 var File_record_v1_record_proto protoreflect.FileDescriptor
 
 const file_record_v1_record_proto_rawDesc = "" +
 	"\n" +
-	"\x16record/v1/record.proto\x12\trecord.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd0\x02\n" +
+	"\x16record/v1/record.proto\x12\trecord.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10mcp/v1/mcp.proto\"\xd0\x02\n" +
 	"\x06Record\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0forganization_id\x18\x02 \x01(\tR\x0eorganizationId\x120\n" +
@@ -1241,7 +1356,14 @@ const file_record_v1_record_proto_rawDesc = "" +
 	"\ventity_name\x18\x03 \x01(\tR\n" +
 	"entityName\"N\n" +
 	"\x1aListSortableFieldsResponse\x120\n" +
-	"\x06fields\x18\x01 \x03(\v2\x18.record.v1.SortableFieldR\x06fields2\xdb\x04\n" +
+	"\x06fields\x18\x01 \x03(\v2\x18.record.v1.SortableFieldR\x06fields\"V\n" +
+	"\x12MCPDescribeRequest\x12'\n" +
+	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x8d\x01\n" +
+	"\x13MCPDescribeResponse\x12,\n" +
+	"\x05tools\x18\x01 \x03(\v2\x16.mcp.v1.ToolDefinitionR\x05tools\x12%\n" +
+	"\x0eserver_version\x18\x02 \x01(\tR\rserverVersion\x12!\n" +
+	"\fgenerated_at\x18\x03 \x01(\x03R\vgeneratedAt2\xa9\x05\n" +
 	"\rRecordService\x12O\n" +
 	"\fCreateRecord\x12\x1e.record.v1.CreateRecordRequest\x1a\x1f.record.v1.CreateRecordResponse\x12F\n" +
 	"\tGetRecord\x12\x1b.record.v1.GetRecordRequest\x1a\x1c.record.v1.GetRecordResponse\x12O\n" +
@@ -1249,7 +1371,8 @@ const file_record_v1_record_proto_rawDesc = "" +
 	"\fDeleteRecord\x12\x1e.record.v1.DeleteRecordRequest\x1a\x16.google.protobuf.Empty\x12L\n" +
 	"\vListRecords\x12\x1d.record.v1.ListRecordsRequest\x1a\x1e.record.v1.ListRecordsResponse\x12g\n" +
 	"\x14ListFilterableFields\x12&.record.v1.ListFilterableFieldsRequest\x1a'.record.v1.ListFilterableFieldsResponse\x12a\n" +
-	"\x12ListSortableFields\x12$.record.v1.ListSortableFieldsRequest\x1a%.record.v1.ListSortableFieldsResponseB3Z1github.com/JiffyCRM/record/api/record/v1;recordv1b\x06proto3"
+	"\x12ListSortableFields\x12$.record.v1.ListSortableFieldsRequest\x1a%.record.v1.ListSortableFieldsResponse\x12L\n" +
+	"\vMCPDescribe\x12\x1d.record.v1.MCPDescribeRequest\x1a\x1e.record.v1.MCPDescribeResponseB3Z1github.com/JiffyCRM/record/api/record/v1;recordv1b\x06proto3"
 
 var (
 	file_record_v1_record_proto_rawDescOnce sync.Once
@@ -1263,7 +1386,7 @@ func file_record_v1_record_proto_rawDescGZIP() []byte {
 	return file_record_v1_record_proto_rawDescData
 }
 
-var file_record_v1_record_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_record_v1_record_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_record_v1_record_proto_goTypes = []any{
 	(*Record)(nil),                       // 0: record.v1.Record
 	(*Filter)(nil),                       // 1: record.v1.Filter
@@ -1283,45 +1406,51 @@ var file_record_v1_record_proto_goTypes = []any{
 	(*SortableField)(nil),                // 15: record.v1.SortableField
 	(*ListSortableFieldsRequest)(nil),    // 16: record.v1.ListSortableFieldsRequest
 	(*ListSortableFieldsResponse)(nil),   // 17: record.v1.ListSortableFieldsResponse
-	(*structpb.Struct)(nil),              // 18: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),        // 19: google.protobuf.Timestamp
-	(*structpb.Value)(nil),               // 20: google.protobuf.Value
-	(*emptypb.Empty)(nil),                // 21: google.protobuf.Empty
+	(*MCPDescribeRequest)(nil),           // 18: record.v1.MCPDescribeRequest
+	(*MCPDescribeResponse)(nil),          // 19: record.v1.MCPDescribeResponse
+	(*structpb.Struct)(nil),              // 20: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil),        // 21: google.protobuf.Timestamp
+	(*structpb.Value)(nil),               // 22: google.protobuf.Value
+	(*v1.ToolDefinition)(nil),            // 23: mcp.v1.ToolDefinition
+	(*emptypb.Empty)(nil),                // 24: google.protobuf.Empty
 }
 var file_record_v1_record_proto_depIdxs = []int32{
-	18, // 0: record.v1.Record.data:type_name -> google.protobuf.Struct
-	19, // 1: record.v1.Record.created_at:type_name -> google.protobuf.Timestamp
-	19, // 2: record.v1.Record.updated_at:type_name -> google.protobuf.Timestamp
-	20, // 3: record.v1.Filter.value:type_name -> google.protobuf.Value
-	18, // 4: record.v1.CreateRecordRequest.data:type_name -> google.protobuf.Struct
+	20, // 0: record.v1.Record.data:type_name -> google.protobuf.Struct
+	21, // 1: record.v1.Record.created_at:type_name -> google.protobuf.Timestamp
+	21, // 2: record.v1.Record.updated_at:type_name -> google.protobuf.Timestamp
+	22, // 3: record.v1.Filter.value:type_name -> google.protobuf.Value
+	20, // 4: record.v1.CreateRecordRequest.data:type_name -> google.protobuf.Struct
 	0,  // 5: record.v1.CreateRecordResponse.record:type_name -> record.v1.Record
 	0,  // 6: record.v1.GetRecordResponse.record:type_name -> record.v1.Record
-	18, // 7: record.v1.UpdateRecordRequest.data:type_name -> google.protobuf.Struct
+	20, // 7: record.v1.UpdateRecordRequest.data:type_name -> google.protobuf.Struct
 	0,  // 8: record.v1.UpdateRecordResponse.record:type_name -> record.v1.Record
 	1,  // 9: record.v1.ListRecordsRequest.filters:type_name -> record.v1.Filter
 	2,  // 10: record.v1.ListRecordsRequest.sort:type_name -> record.v1.Sort
 	0,  // 11: record.v1.ListRecordsResponse.records:type_name -> record.v1.Record
 	12, // 12: record.v1.ListFilterableFieldsResponse.fields:type_name -> record.v1.FilterableField
 	15, // 13: record.v1.ListSortableFieldsResponse.fields:type_name -> record.v1.SortableField
-	3,  // 14: record.v1.RecordService.CreateRecord:input_type -> record.v1.CreateRecordRequest
-	5,  // 15: record.v1.RecordService.GetRecord:input_type -> record.v1.GetRecordRequest
-	7,  // 16: record.v1.RecordService.UpdateRecord:input_type -> record.v1.UpdateRecordRequest
-	9,  // 17: record.v1.RecordService.DeleteRecord:input_type -> record.v1.DeleteRecordRequest
-	10, // 18: record.v1.RecordService.ListRecords:input_type -> record.v1.ListRecordsRequest
-	13, // 19: record.v1.RecordService.ListFilterableFields:input_type -> record.v1.ListFilterableFieldsRequest
-	16, // 20: record.v1.RecordService.ListSortableFields:input_type -> record.v1.ListSortableFieldsRequest
-	4,  // 21: record.v1.RecordService.CreateRecord:output_type -> record.v1.CreateRecordResponse
-	6,  // 22: record.v1.RecordService.GetRecord:output_type -> record.v1.GetRecordResponse
-	8,  // 23: record.v1.RecordService.UpdateRecord:output_type -> record.v1.UpdateRecordResponse
-	21, // 24: record.v1.RecordService.DeleteRecord:output_type -> google.protobuf.Empty
-	11, // 25: record.v1.RecordService.ListRecords:output_type -> record.v1.ListRecordsResponse
-	14, // 26: record.v1.RecordService.ListFilterableFields:output_type -> record.v1.ListFilterableFieldsResponse
-	17, // 27: record.v1.RecordService.ListSortableFields:output_type -> record.v1.ListSortableFieldsResponse
-	21, // [21:28] is the sub-list for method output_type
-	14, // [14:21] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	23, // 14: record.v1.MCPDescribeResponse.tools:type_name -> mcp.v1.ToolDefinition
+	3,  // 15: record.v1.RecordService.CreateRecord:input_type -> record.v1.CreateRecordRequest
+	5,  // 16: record.v1.RecordService.GetRecord:input_type -> record.v1.GetRecordRequest
+	7,  // 17: record.v1.RecordService.UpdateRecord:input_type -> record.v1.UpdateRecordRequest
+	9,  // 18: record.v1.RecordService.DeleteRecord:input_type -> record.v1.DeleteRecordRequest
+	10, // 19: record.v1.RecordService.ListRecords:input_type -> record.v1.ListRecordsRequest
+	13, // 20: record.v1.RecordService.ListFilterableFields:input_type -> record.v1.ListFilterableFieldsRequest
+	16, // 21: record.v1.RecordService.ListSortableFields:input_type -> record.v1.ListSortableFieldsRequest
+	18, // 22: record.v1.RecordService.MCPDescribe:input_type -> record.v1.MCPDescribeRequest
+	4,  // 23: record.v1.RecordService.CreateRecord:output_type -> record.v1.CreateRecordResponse
+	6,  // 24: record.v1.RecordService.GetRecord:output_type -> record.v1.GetRecordResponse
+	8,  // 25: record.v1.RecordService.UpdateRecord:output_type -> record.v1.UpdateRecordResponse
+	24, // 26: record.v1.RecordService.DeleteRecord:output_type -> google.protobuf.Empty
+	11, // 27: record.v1.RecordService.ListRecords:output_type -> record.v1.ListRecordsResponse
+	14, // 28: record.v1.RecordService.ListFilterableFields:output_type -> record.v1.ListFilterableFieldsResponse
+	17, // 29: record.v1.RecordService.ListSortableFields:output_type -> record.v1.ListSortableFieldsResponse
+	19, // 30: record.v1.RecordService.MCPDescribe:output_type -> record.v1.MCPDescribeResponse
+	23, // [23:31] is the sub-list for method output_type
+	15, // [15:23] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_record_v1_record_proto_init() }
@@ -1339,7 +1468,7 @@ func file_record_v1_record_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_record_v1_record_proto_rawDesc), len(file_record_v1_record_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

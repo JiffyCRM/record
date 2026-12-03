@@ -113,6 +113,34 @@ Returns fields the frontend may use in sort.
 
 **Response:** `fields[]` with `name`, `display_name`, `field_type`.
 
+## MCP Tool Discovery
+
+### MCPDescribe
+
+Returns the list of record-service tools available to AI agents, each with a
+JSON Schema input, required permission code, and description.
+
+**Request:** `organization_id`, `user_id`.
+
+**Response:** `tools[]` with `name`, `description`, `schema`, `requires_permission`,
+`permission_code`; plus `server_version` and `generated_at`.
+
+**Tools exposed:**
+
+| Tool | Permission | Description |
+|------|-----------|-------------|
+| `CreateRecord` | `record.create` | Create a new CRM record for an entity |
+| `GetRecord` | `record.read` | Fetch a single CRM record by ID |
+| `UpdateRecord` | `record.update` | Update a CRM record's field values and/or owner |
+| `DeleteRecord` | `record.delete` | Permanently delete a CRM record |
+| `ListRecords` | `record.read` | List records with filters, sort, and pagination |
+
+**Behavior:**
+- Agents set `strip_sensitive = true` on any tool invocation to have `is_sensitive`
+  fields stripped from responses (phone, email, address, etc.).
+- Field descriptions come from entity-service (`field_definition.description`);
+  record-service only advertises agent-callable record operations.
+
 ## Error Codes
 
 | Situation | gRPC Code |
@@ -153,4 +181,10 @@ grpcurl -plaintext -H "x-user-id: ${USER_ID}" -d '{
   "limit": 50,
   "offset": 0
 }' localhost:50055 record.v1.RecordService/ListRecords
+
+# Discover MCP tools for agents
+grpcurl -plaintext -H "x-user-id: ${USER_ID}" -d '{
+  "organization_id": "<org-id>",
+  "user_id": "${USER_ID}"
+}' localhost:50055 record.v1.RecordService/MCPDescribe
 ```

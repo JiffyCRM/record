@@ -4,6 +4,7 @@ go 1.26.5
 
 require (
 	github.com/JiffyCRM/entity v0.1.0
+	github.com/JiffyCRM/mcp-proto v0.0.0
 	github.com/JiffyCRM/membership v0.2.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
@@ -12,6 +13,8 @@ require (
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 )
+
+replace github.com/JiffyCRM/mcp-proto => ../mcp-proto
 
 require (
 	dario.cat/mergo v1.0.2 // indirect

@@ -109,10 +109,29 @@ All RPCs (except health) require the gRPC metadata key `x-user-id`
 |-------|------|
 | Records | `CreateRecord`, `GetRecord`, `UpdateRecord`, `DeleteRecord`, `ListRecords` |
 | Metadata | `ListFilterableFields`, `ListSortableFields` |
+| MCP | `MCPDescribe` — agent tool discovery |
 
 Permission codes: `record.create`, `record.read`, `record.update`, `record.delete`.
 
 Full request/response details are in [docs/api.md](docs/api.md).
+
+## MCP (Agent Tool Discovery)
+
+record-service implements `MCPDescribe` so AI agents can discover record CRUD
+tools. Each tool declares its JSON Schema input, required permission, and
+description. Field descriptions come from entity-service
+(`field_definition.description`); record-service only advertises agent-callable
+record operations.
+
+Tools exposed:
+- `CreateRecord` — `record.create`
+- `GetRecord` — `record.read`
+- `UpdateRecord` — `record.update`
+- `DeleteRecord` — `record.delete`
+- `ListRecords` — `record.read`
+
+Agents set `strip_sensitive = true` on any tool invocation to have
+`is_sensitive` fields stripped from responses (phone, email, address, etc.).
 
 ## gRPC examples
 

@@ -27,6 +27,7 @@ const (
 	RecordService_ListRecords_FullMethodName          = "/record.v1.RecordService/ListRecords"
 	RecordService_ListFilterableFields_FullMethodName = "/record.v1.RecordService/ListFilterableFields"
 	RecordService_ListSortableFields_FullMethodName   = "/record.v1.RecordService/ListSortableFields"
+	RecordService_MCPDescribe_FullMethodName          = "/record.v1.RecordService/MCPDescribe"
 )
 
 // RecordServiceClient is the client API for RecordService service.
@@ -43,6 +44,8 @@ type RecordServiceClient interface {
 	// Frontend metadata for dynamic filter/sort UIs
 	ListFilterableFields(ctx context.Context, in *ListFilterableFieldsRequest, opts ...grpc.CallOption) (*ListFilterableFieldsResponse, error)
 	ListSortableFields(ctx context.Context, in *ListSortableFieldsRequest, opts ...grpc.CallOption) (*ListSortableFieldsResponse, error)
+	// MCP tool discovery for AI agents
+	MCPDescribe(ctx context.Context, in *MCPDescribeRequest, opts ...grpc.CallOption) (*MCPDescribeResponse, error)
 }
 
 type recordServiceClient struct {
@@ -123,6 +126,16 @@ func (c *recordServiceClient) ListSortableFields(ctx context.Context, in *ListSo
 	return out, nil
 }
 
+func (c *recordServiceClient) MCPDescribe(ctx context.Context, in *MCPDescribeRequest, opts ...grpc.CallOption) (*MCPDescribeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MCPDescribeResponse)
+	err := c.cc.Invoke(ctx, RecordService_MCPDescribe_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RecordServiceServer is the server API for RecordService service.
 // All implementations must embed UnimplementedRecordServiceServer
 // for forward compatibility.
@@ -137,6 +150,8 @@ type RecordServiceServer interface {
 	// Frontend metadata for dynamic filter/sort UIs
 	ListFilterableFields(context.Context, *ListFilterableFieldsRequest) (*ListFilterableFieldsResponse, error)
 	ListSortableFields(context.Context, *ListSortableFieldsRequest) (*ListSortableFieldsResponse, error)
+	// MCP tool discovery for AI agents
+	MCPDescribe(context.Context, *MCPDescribeRequest) (*MCPDescribeResponse, error)
 	mustEmbedUnimplementedRecordServiceServer()
 }
 
@@ -167,6 +182,9 @@ func (UnimplementedRecordServiceServer) ListFilterableFields(context.Context, *L
 }
 func (UnimplementedRecordServiceServer) ListSortableFields(context.Context, *ListSortableFieldsRequest) (*ListSortableFieldsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSortableFields not implemented")
+}
+func (UnimplementedRecordServiceServer) MCPDescribe(context.Context, *MCPDescribeRequest) (*MCPDescribeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MCPDescribe not implemented")
 }
 func (UnimplementedRecordServiceServer) mustEmbedUnimplementedRecordServiceServer() {}
 func (UnimplementedRecordServiceServer) testEmbeddedByValue()                       {}
@@ -315,6 +333,24 @@ func _RecordService_ListSortableFields_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordService_MCPDescribe_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MCPDescribeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordServiceServer).MCPDescribe(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordService_MCPDescribe_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordServiceServer).MCPDescribe(ctx, req.(*MCPDescribeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RecordService_ServiceDesc is the grpc.ServiceDesc for RecordService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -349,6 +385,10 @@ var RecordService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListSortableFields",
 			Handler:    _RecordService_ListSortableFields_Handler,
+		},
+		{
+			MethodName: "MCPDescribe",
+			Handler:    _RecordService_MCPDescribe_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

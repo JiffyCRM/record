@@ -21,6 +21,10 @@ This service owns CRM record data (DML). It follows the same conventions as the
   whitelist of operators and field names, always parameterized.
 - **Audit events** are emitted via an `EventPublisher` interface (no-op/log impl
   for now; audit-service consumes later).
+- **MCP tool discovery** via `MCPDescribe` — agents can discover and invoke
+  record CRUD tools (`CreateRecord`, `GetRecord`, `UpdateRecord`, `DeleteRecord`,
+  `ListRecords`). Each tool declares its JSON Schema, required permission code,
+  and description. Field descriptions come from entity-service.
 - **Store interface first**: the `Store` interface is the boundary; pgx is one
   implementation. Mock it for unit tests.
 - **Follow entity-service layout**: `api/proto/record/v1`, `cmd/server`, `cmd/migrate`,
