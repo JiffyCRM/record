@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	mcpv1 "github.com/JiffyCRM/mcp-proto/api/mcp/v1"
-	"github.com/JiffyCRM/record/internal/permission"
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
+	"github.com/JiffyCRM/record/api/mcp/v1"
+	"github.com/JiffyCRM/record/internal/permission"
 )
 
 // MCPDescribe advertises the record-service tools available to AI agents.
