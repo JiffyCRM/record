@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
 )
@@ -39,6 +40,17 @@ func (c *Client) Close() error {
 	return c.conn.Close()
 }
 
+// outgoingCtx derives a timeout context that forwards the caller's incoming
+// metadata (x-user-id) as outgoing metadata; incoming metadata is not sent
+// on outgoing calls automatically, and entity-service requires it.
+func outgoingCtx(ctx context.Context) (context.Context, context.CancelFunc) {
+	callCtx, cancel := context.WithTimeout(ctx, requestTimeout)
+	if md, ok := metadata.FromIncomingContext(ctx); ok {
+		callCtx = metadata.NewOutgoingContext(callCtx, md)
+	}
+	return callCtx, cancel
+}
+
 // ResolveEntityID returns the entity_definition_id for the given entity.
 // If entityID is non-empty it is returned as-is (canonical path).
 // If entityName is provided instead, it is resolved via ListEntities by slug.
@@ -55,7 +67,7 @@ func (c *Client) ResolveEntityID(ctx context.Context, organizationID uuid.UUID, 
 		return uuid.Nil, fmt.Errorf("entity_definition_id or entity_name is required")
 	}
 
-	listCtx, cancel := context.WithTimeout(ctx, requestTimeout)
+	listCtx, cancel := outgoingCtx(ctx)
 	defer cancel()
 
 	resp, err := c.client.ListEntities(listCtx, &entityv1.ListEntitiesRequest{
@@ -76,7 +88,7 @@ func (c *Client) ResolveEntityID(ctx context.Context, organizationID uuid.UUID, 
 
 // ListFields fetches all field definitions for an entity, ordered by sort_order.
 func (c *Client) ListFields(ctx context.Context, organizationID, entityID uuid.UUID) ([]*entityv1.FieldDefinition, error) {
-	listCtx, cancel := context.WithTimeout(ctx, requestTimeout)
+	listCtx, cancel := outgoingCtx(ctx)
 	defer cancel()
 
 	resp, err := c.client.ListFields(listCtx, &entityv1.ListFieldsRequest{
