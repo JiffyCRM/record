@@ -11,6 +11,7 @@ import (
 
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
+	"github.com/JiffyCRM/record/internal/auth"
 	"github.com/JiffyCRM/record/internal/store"
 )
 
@@ -67,7 +68,7 @@ func New(st store.Store, entityClient EntityClient, permClient PermissionChecker
 }
 
 func currentUserID(ctx context.Context) (uuid.UUID, error) {
-	userID, ok := ctx.Value(userIDKey{}).(uuid.UUID)
+	userID, ok := auth.UserIDFromContext(ctx)
 	if !ok || userID == uuid.Nil {
 		return uuid.Nil, status.Error(codes.Unauthenticated, "x-user-id metadata is required")
 	}
@@ -96,5 +97,3 @@ func (s *RecordService) mapStoreError(method string, err error) error {
 		return status.Error(codes.Internal, "internal error")
 	}
 }
-
-type userIDKey struct{}

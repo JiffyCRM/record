@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS records_org_entity_created_idx;

@@ -86,6 +86,13 @@ func (s *RecordService) ListFilterableFields(ctx context.Context, req *recordv1.
 	}
 
 	for _, info := range fb.FilterableFields() {
+		// System columns are appended below from systemFieldMeta with
+		// UI-facing types, names, and operators. The builder includes them
+		// only so filter evaluation can resolve them; listing them here as
+		// well would duplicate every system column in the response.
+		if info.IsSystem {
+			continue
+		}
 		ff := &recordv1.FilterableField{
 			Name:        info.Name,
 			DisplayName: displayNameFor(info.Name, fields),

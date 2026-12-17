@@ -287,6 +287,10 @@ func (s *RecordService) ListRecords(ctx context.Context, req *recordv1.ListRecor
 	orderBy := orderBySQL
 	if orderBy == "" {
 		orderBy = "created_at DESC, id DESC"
+	} else {
+		// Append the unique id as a final tiebreaker so offset pagination
+		// stays stable when user-specified sort keys tie.
+		orderBy += ", id DESC"
 	}
 
 	listSQL := fmt.Sprintf(`
