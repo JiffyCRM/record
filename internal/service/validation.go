@@ -3,9 +3,9 @@ package service
 import (
 	"fmt"
 
-	"github.com/google/uuid"
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
+	"github.com/google/uuid"
 )
 
 // ValidationResult holds the cleaned write payload.

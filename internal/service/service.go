@@ -9,8 +9,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	recordv1 "github.com/JiffyCRM/record/api/record/v1"
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
+	recordv1 "github.com/JiffyCRM/record/api/record/v1"
 	"github.com/JiffyCRM/record/internal/auth"
 	"github.com/JiffyCRM/record/internal/store"
 )
@@ -34,13 +34,14 @@ type EventPublisher interface {
 
 // DomainEvent describes a record lifecycle event for a future audit-service.
 type DomainEvent struct {
-	Type                string    // record.created, record.updated, record.deleted
-	RecordID            uuid.UUID
-	OrganizationID      uuid.UUID
-	EntityDefinitionID  uuid.UUID
-	ActorID             uuid.UUID
-	Timestamp           int64 // unix milli
-	Data                map[string]any
+	Type               string // record.created, record.updated, record.deleted
+	RecordID           uuid.UUID
+	OrganizationID     uuid.UUID
+	EntityDefinitionID uuid.UUID
+	ActorID            uuid.UUID
+	IsAgentic          bool  // the request's is_agentic flag; agent calls set true
+	Timestamp          int64 // unix milli
+	Data               map[string]any
 }
 
 type nopPublisher struct{}
@@ -57,13 +58,16 @@ type RecordService struct {
 	logger       *slog.Logger
 }
 
-func New(st store.Store, entityClient EntityClient, permClient PermissionChecker, logger *slog.Logger) *RecordService {
+func New(st store.Store, entityClient EntityClient, permClient PermissionChecker, publisher EventPublisher, logger *slog.Logger) *RecordService {
+	if publisher == nil {
+		publisher = nopPublisher{}
+	}
 	return &RecordService{
-		store:       st,
+		store:        st,
 		entityClient: entityClient,
-		permClient:  permClient,
-		publisher:   nopPublisher{},
-		logger:      logger,
+		permClient:   permClient,
+		publisher:    publisher,
+		logger:       logger,
 	}
 }
 

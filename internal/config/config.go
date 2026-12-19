@@ -34,6 +34,7 @@ type Config struct {
 	DatabaseURL    string
 	MembershipAddr string
 	EntityAddr     string
+	LogAddr        string
 	GRPCPort       int
 	LogLevel       LogLevel
 }
@@ -48,6 +49,7 @@ func Load() (*Config, error) {
 		DatabaseURL:    os.Getenv("DATABASE_URL"),
 		MembershipAddr: envOr("MEMBERSHIP_ADDR", "localhost:50052"),
 		EntityAddr:     envOr("ENTITY_ADDR", "localhost:50054"),
+		LogAddr:        envOr("LOG_ADDR", "localhost:50056"),
 		GRPCPort:       grpcPort,
 		LogLevel:       LogLevel(slog.LevelInfo),
 	}, nil

@@ -245,6 +245,7 @@ type CreateRecordRequest struct {
 	Data               *structpb.Struct       `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
 	OwnerId            *string                `protobuf:"bytes,5,opt,name=owner_id,json=ownerId,proto3,oneof" json:"owner_id,omitempty"`                       // defaults to creator if unset
 	StripSensitive     *bool                  `protobuf:"varint,6,opt,name=strip_sensitive,json=stripSensitive,proto3,oneof" json:"strip_sensitive,omitempty"` // agent gateway sets true; human UI leaves false/unset
+	IsAgentic          bool                   `protobuf:"varint,7,opt,name=is_agentic,json=isAgentic,proto3" json:"is_agentic,omitempty"`                      // set true by the agent service; UI leaves false
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -317,6 +318,13 @@ func (x *CreateRecordRequest) GetOwnerId() string {
 func (x *CreateRecordRequest) GetStripSensitive() bool {
 	if x != nil && x.StripSensitive != nil {
 		return *x.StripSensitive
+	}
+	return false
+}
+
+func (x *CreateRecordRequest) GetIsAgentic() bool {
+	if x != nil {
+		return x.IsAgentic
 	}
 	return false
 }
@@ -476,6 +484,7 @@ type UpdateRecordRequest struct {
 	Data           *structpb.Struct       `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
 	OwnerId        *string                `protobuf:"bytes,4,opt,name=owner_id,json=ownerId,proto3,oneof" json:"owner_id,omitempty"`
 	StripSensitive *bool                  `protobuf:"varint,5,opt,name=strip_sensitive,json=stripSensitive,proto3,oneof" json:"strip_sensitive,omitempty"`
+	IsAgentic      bool                   `protobuf:"varint,6,opt,name=is_agentic,json=isAgentic,proto3" json:"is_agentic,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -545,6 +554,13 @@ func (x *UpdateRecordRequest) GetStripSensitive() bool {
 	return false
 }
 
+func (x *UpdateRecordRequest) GetIsAgentic() bool {
+	if x != nil {
+		return x.IsAgentic
+	}
+	return false
+}
+
 type UpdateRecordResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Record        *Record                `protobuf:"bytes,1,opt,name=record,proto3" json:"record,omitempty"`
@@ -593,6 +609,7 @@ type DeleteRecordRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	OrganizationId string                 `protobuf:"bytes,1,opt,name=organization_id,json=organizationId,proto3" json:"organization_id,omitempty"`
 	RecordId       string                 `protobuf:"bytes,2,opt,name=record_id,json=recordId,proto3" json:"record_id,omitempty"`
+	IsAgentic      bool                   `protobuf:"varint,3,opt,name=is_agentic,json=isAgentic,proto3" json:"is_agentic,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -639,6 +656,13 @@ func (x *DeleteRecordRequest) GetRecordId() string {
 		return x.RecordId
 	}
 	return ""
+}
+
+func (x *DeleteRecordRequest) GetIsAgentic() bool {
+	if x != nil {
+		return x.IsAgentic
+	}
+	return false
 }
 
 type ListRecordsRequest struct {
@@ -1282,7 +1306,7 @@ const file_record_v1_record_proto_rawDesc = "" +
 	"\x05value\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\x05value\":\n" +
 	"\x04Sort\x12\x14\n" +
 	"\x05field\x18\x01 \x01(\tR\x05field\x12\x1c\n" +
-	"\tdirection\x18\x02 \x01(\tR\tdirection\"\xad\x02\n" +
+	"\tdirection\x18\x02 \x01(\tR\tdirection\"\xcc\x02\n" +
 	"\x13CreateRecordRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x120\n" +
 	"\x14entity_definition_id\x18\x02 \x01(\tR\x12entityDefinitionId\x12\x1f\n" +
@@ -1290,7 +1314,9 @@ const file_record_v1_record_proto_rawDesc = "" +
 	"entityName\x12+\n" +
 	"\x04data\x18\x04 \x01(\v2\x17.google.protobuf.StructR\x04data\x12\x1e\n" +
 	"\bowner_id\x18\x05 \x01(\tH\x00R\aownerId\x88\x01\x01\x12,\n" +
-	"\x0fstrip_sensitive\x18\x06 \x01(\bH\x01R\x0estripSensitive\x88\x01\x01B\v\n" +
+	"\x0fstrip_sensitive\x18\x06 \x01(\bH\x01R\x0estripSensitive\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"is_agentic\x18\a \x01(\bR\tisAgenticB\v\n" +
 	"\t_owner_idB\x12\n" +
 	"\x10_strip_sensitive\"A\n" +
 	"\x14CreateRecordResponse\x12)\n" +
@@ -1301,20 +1327,24 @@ const file_record_v1_record_proto_rawDesc = "" +
 	"\x0fstrip_sensitive\x18\x03 \x01(\bH\x00R\x0estripSensitive\x88\x01\x01B\x12\n" +
 	"\x10_strip_sensitive\">\n" +
 	"\x11GetRecordResponse\x12)\n" +
-	"\x06record\x18\x01 \x01(\v2\x11.record.v1.RecordR\x06record\"\xf7\x01\n" +
+	"\x06record\x18\x01 \x01(\v2\x11.record.v1.RecordR\x06record\"\x96\x02\n" +
 	"\x13UpdateRecordRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x1b\n" +
 	"\trecord_id\x18\x02 \x01(\tR\brecordId\x12+\n" +
 	"\x04data\x18\x03 \x01(\v2\x17.google.protobuf.StructR\x04data\x12\x1e\n" +
 	"\bowner_id\x18\x04 \x01(\tH\x00R\aownerId\x88\x01\x01\x12,\n" +
-	"\x0fstrip_sensitive\x18\x05 \x01(\bH\x01R\x0estripSensitive\x88\x01\x01B\v\n" +
+	"\x0fstrip_sensitive\x18\x05 \x01(\bH\x01R\x0estripSensitive\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"is_agentic\x18\x06 \x01(\bR\tisAgenticB\v\n" +
 	"\t_owner_idB\x12\n" +
 	"\x10_strip_sensitive\"A\n" +
 	"\x14UpdateRecordResponse\x12)\n" +
-	"\x06record\x18\x01 \x01(\v2\x11.record.v1.RecordR\x06record\"[\n" +
+	"\x06record\x18\x01 \x01(\v2\x11.record.v1.RecordR\x06record\"z\n" +
 	"\x13DeleteRecordRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x1b\n" +
-	"\trecord_id\x18\x02 \x01(\tR\brecordId\"\xd2\x02\n" +
+	"\trecord_id\x18\x02 \x01(\tR\brecordId\x12\x1d\n" +
+	"\n" +
+	"is_agentic\x18\x03 \x01(\bR\tisAgentic\"\xd2\x02\n" +
 	"\x12ListRecordsRequest\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x120\n" +
 	"\x14entity_definition_id\x18\x02 \x01(\tR\x12entityDefinitionId\x12\x1f\n" +

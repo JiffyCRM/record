@@ -50,6 +50,7 @@ message CreateRecordRequest {
   google.protobuf.Struct data = 4;
   optional string owner_id = 5;      // defaults to creator if unset
   optional bool strip_sensitive = 6; // agent gateway sets true; human UI leaves false/unset
+  bool is_agentic = 7;               // set true by the agent service; UI leaves false
 }
 
 message CreateRecordResponse {
@@ -80,6 +81,7 @@ message UpdateRecordRequest {
   google.protobuf.Struct data = 3;
   optional string owner_id = 4;
   optional bool strip_sensitive = 5;
+  bool is_agentic = 6;
 }
 
 message UpdateRecordResponse {
@@ -93,6 +95,7 @@ message UpdateRecordResponse {
 message DeleteRecordRequest {
   string organization_id = 1;
   string record_id = 2;
+  bool is_agentic = 3;
 }
 
 // ---------------------------------------------------------------------------

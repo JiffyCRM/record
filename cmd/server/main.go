@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/JiffyCRM/record/internal/audit"
 	"github.com/JiffyCRM/record/internal/config"
 	"github.com/JiffyCRM/record/internal/entityclient"
 	"github.com/JiffyCRM/record/internal/permission"
@@ -72,8 +73,16 @@ func run() error {
 		_ = entityClient.Close()
 	}()
 
+	auditClient, err := audit.New(cfg.LogAddr)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = auditClient.Close()
+	}()
+
 	st := store.NewPostgres(pool)
-	recordService := service.New(st, entityClient, permClient, logger)
+	recordService := service.New(st, entityClient, permClient, service.NewLogPublisher(auditClient, logger), logger)
 	grpcServer, healthServer := server.NewGRPCServer(recordService, logger)
 
 	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", cfg.GRPCPort))
@@ -94,6 +103,7 @@ func run() error {
 		"port", cfg.GRPCPort,
 		"membership_addr", cfg.MembershipAddr,
 		"entity_addr", cfg.EntityAddr,
+		"log_addr", cfg.LogAddr,
 		"version", "v0.1.0",
 	)
 

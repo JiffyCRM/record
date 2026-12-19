@@ -9,8 +9,8 @@ import (
 	"google.golang.org/grpc/status"
 
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
-	"github.com/JiffyCRM/record/internal/permission"
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
+	"github.com/JiffyCRM/record/internal/permission"
 )
 
 // System column metadata for the frontend metadata RPCs.

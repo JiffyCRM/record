@@ -11,8 +11,8 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
-	"github.com/JiffyCRM/record/internal/permission"
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
+	"github.com/JiffyCRM/record/internal/permission"
 	"github.com/JiffyCRM/record/internal/store"
 )
 
@@ -63,13 +63,14 @@ func (s *RecordService) CreateRecord(ctx context.Context, req *recordv1.CreateRe
 	}
 
 	s.publishEvent(ctx, DomainEvent{
-		Type:                "record.created",
-		RecordID:            record.ID,
-		OrganizationID:      record.OrganizationID,
-		EntityDefinitionID:  record.EntityDefinitionID,
-		ActorID:             userID,
-		Timestamp:           time.Now().UnixMilli(),
-		Data:                record.Data,
+		Type:               "record.created",
+		RecordID:           record.ID,
+		OrganizationID:     record.OrganizationID,
+		EntityDefinitionID: record.EntityDefinitionID,
+		ActorID:            userID,
+		IsAgentic:          req.GetIsAgentic(),
+		Timestamp:          time.Now().UnixMilli(),
+		Data:               record.Data,
 	})
 
 	return &recordv1.CreateRecordResponse{Record: recordToProto(record)}, nil
@@ -169,13 +170,14 @@ func (s *RecordService) UpdateRecord(ctx context.Context, req *recordv1.UpdateRe
 	}
 
 	s.publishEvent(ctx, DomainEvent{
-		Type:                "record.updated",
-		RecordID:            record.ID,
-		OrganizationID:      record.OrganizationID,
-		EntityDefinitionID:  record.EntityDefinitionID,
-		ActorID:             userID,
-		Timestamp:           time.Now().UnixMilli(),
-		Data:                record.Data,
+		Type:               "record.updated",
+		RecordID:           record.ID,
+		OrganizationID:     record.OrganizationID,
+		EntityDefinitionID: record.EntityDefinitionID,
+		ActorID:            userID,
+		IsAgentic:          req.GetIsAgentic(),
+		Timestamp:          time.Now().UnixMilli(),
+		Data:               record.Data,
 	})
 
 	return &recordv1.UpdateRecordResponse{Record: recordToProto(record)}, nil
@@ -215,13 +217,14 @@ func (s *RecordService) DeleteRecord(ctx context.Context, req *recordv1.DeleteRe
 	}
 
 	s.publishEvent(ctx, DomainEvent{
-		Type:                "record.deleted",
-		RecordID:            recordID,
-		OrganizationID:      organizationID,
-		EntityDefinitionID:  existing.EntityDefinitionID,
-		ActorID:             userID,
-		Timestamp:           time.Now().UnixMilli(),
-		Data:                existing.Data,
+		Type:               "record.deleted",
+		RecordID:           recordID,
+		OrganizationID:     organizationID,
+		EntityDefinitionID: existing.EntityDefinitionID,
+		ActorID:            userID,
+		IsAgentic:          req.GetIsAgentic(),
+		Timestamp:          time.Now().UnixMilli(),
+		Data:               existing.Data,
 	})
 
 	return &emptypb.Empty{}, nil
@@ -378,6 +381,9 @@ func stripFields(data map[string]any, sensitive []string) {
 }
 
 func (s *RecordService) publishEvent(ctx context.Context, event DomainEvent) {
+	if s.publisher == nil {
+		return
+	}
 	if err := s.publisher.Publish(ctx, event); err != nil {
 		s.logger.Warn("failed to publish audit event", "type", event.Type, "error", err)
 	}

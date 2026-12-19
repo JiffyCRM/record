@@ -12,6 +12,7 @@ func TestLoad_Defaults(t *testing.T) {
 	os.Unsetenv("GRPC_PORT")
 	os.Unsetenv("MEMBERSHIP_ADDR")
 	os.Unsetenv("ENTITY_ADDR")
+	os.Unsetenv("LOG_ADDR")
 
 	cfg, err := Load()
 	assert.NoError(t, err)
@@ -19,6 +20,7 @@ func TestLoad_Defaults(t *testing.T) {
 	assert.Equal(t, 50055, cfg.GRPCPort)
 	assert.Equal(t, "localhost:50052", cfg.MembershipAddr)
 	assert.Equal(t, "localhost:50054", cfg.EntityAddr)
+	assert.Equal(t, "localhost:50056", cfg.LogAddr)
 }
 
 func TestLoad_FromEnv(t *testing.T) {
@@ -26,6 +28,7 @@ func TestLoad_FromEnv(t *testing.T) {
 	os.Setenv("GRPC_PORT", "50056")
 	os.Setenv("MEMBERSHIP_ADDR", "membership:50052")
 	os.Setenv("ENTITY_ADDR", "entity:50054")
+	os.Setenv("LOG_ADDR", "log:50056")
 
 	cfg, err := Load()
 	assert.NoError(t, err)
@@ -33,6 +36,7 @@ func TestLoad_FromEnv(t *testing.T) {
 	assert.Equal(t, 50056, cfg.GRPCPort)
 	assert.Equal(t, "membership:50052", cfg.MembershipAddr)
 	assert.Equal(t, "entity:50054", cfg.EntityAddr)
+	assert.Equal(t, "log:50056", cfg.LogAddr)
 }
 
 func TestLogLevel_Level(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
-	"google.golang.org/protobuf/types/known/structpb"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 func testFieldDefs() []*entityv1.FieldDefinition {
@@ -133,10 +133,10 @@ func TestValidateUpdateData_EmptyData(t *testing.T) {
 
 func TestStructToMapRoundTrip(t *testing.T) {
 	original := map[string]any{
-		"name":  "Acme",
-		"value": 42.0,
+		"name":   "Acme",
+		"value":  42.0,
 		"active": true,
-		"email": nil,
+		"email":  nil,
 	}
 
 	s := structMapTyped(original)

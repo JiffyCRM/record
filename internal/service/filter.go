@@ -13,12 +13,12 @@ import (
 // System columns that are always filterable/sortable alongside JSONB data fields.
 // organization_id is intentionally excluded — it is always the query scope, not a user filter.
 var systemColumns = map[string]struct{}{
-	"id":                 {},
+	"id":                   {},
 	"entity_definition_id": {},
-	"owner_id":           {},
-	"creator_id":         {},
-	"created_at":         {},
-	"updated_at":         {},
+	"owner_id":             {},
+	"creator_id":           {},
+	"created_at":           {},
+	"updated_at":           {},
 }
 
 // systemColumnType returns the Postgres type category for a system column.
@@ -57,9 +57,9 @@ func NewFilterBuilder(fields []*entityv1.FieldDefinition) *FilterBuilder {
 	// System columns first.
 	for name := range systemColumns {
 		b.fields[name] = FieldInfo{
-			Name:      name,
-			FieldType: systemColumnType(name),
-			IsSystem:  true,
+			Name:       name,
+			FieldType:  systemColumnType(name),
+			IsSystem:   true,
 			AllowedOps: allowedOpsFor(systemColumnType(name)),
 		}
 	}

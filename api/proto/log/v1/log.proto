@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package log.v1;
+
+option go_package = "github.com/JiffyCRM/record/api/log/v1;logv1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+
+service Log {
+  // Append one audit entry for a completed in-organization action.
+  rpc AppendLog(AppendLogRequest) returns (AppendLogResponse);
+
+  // List audit entries in an organization, sorted by time.
+  rpc ListLogs(ListLogsRequest) returns (ListLogsResponse);
+
+  // Delete all audit entries of an organization (organization deletion only).
+  rpc PurgeOrganizationLogs(PurgeOrganizationLogsRequest) returns (PurgeOrganizationLogsResponse);
+}
+
+message AppendLogRequest {
+  string organization_id = 1;
+  string actor_id = 2;
+  string event_type = 3;
+  repeated string entity_ids = 4;
+  repeated string record_ids = 5;
+  repeated string field_ids = 6;
+  repeated string role_ids = 7;
+  repeated string target_user_ids = 8;
+  bool is_agentic = 9;
+}
+
+message AppendLogResponse {
+  google.protobuf.Timestamp created_at = 1;
+}
+
+message LogEntry {
+  string organization_id = 1;
+  string actor_id = 2;
+  string event_type = 3;
+  repeated string entity_ids = 4;
+  repeated string record_ids = 5;
+  repeated string field_ids = 6;
+  repeated string role_ids = 7;
+  repeated string target_user_ids = 8;
+  bool is_agentic = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message LogFilter {
+  string field = 1;
+  string op = 2;
+  google.protobuf.Value value = 3;
+}
+
+message ListLogsRequest {
+  string organization_id = 1;
+  repeated LogFilter filters = 2;
+  string sort_direction = 3;
+  int32 limit = 4;
+  int32 offset = 5;
+}
+
+message ListLogsResponse {
+  repeated LogEntry entries = 1;
+  int64 total_count = 2;
+}
+
+message PurgeOrganizationLogsRequest {
+  string organization_id = 1;
+}
+
+message PurgeOrganizationLogsResponse {
+  int64 deleted_count = 1;
+}

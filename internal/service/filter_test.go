@@ -3,12 +3,12 @@ package service
 import (
 	"testing"
 
-	"github.com/google/uuid"
 	entityv1 "github.com/JiffyCRM/entity/api/entity/v1"
 	recordv1 "github.com/JiffyCRM/record/api/record/v1"
-	"google.golang.org/protobuf/types/known/structpb"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 func testFields() []*entityv1.FieldDefinition {
@@ -28,8 +28,8 @@ func TestFilterBuilder_IsFilterable(t *testing.T) {
 
 	assert.True(t, fb.IsFilterable("name"))
 	assert.True(t, fb.IsFilterable("status"))
-	assert.True(t, fb.IsFilterable("id"))           // system column
-	assert.True(t, fb.IsFilterable("created_at"))   // system column
+	assert.True(t, fb.IsFilterable("id"))         // system column
+	assert.True(t, fb.IsFilterable("created_at")) // system column
 	assert.False(t, fb.IsFilterable("nonexistent"))
 	assert.False(t, fb.IsFilterable("organization_id")) // not exposed as filterable (it's the scope)
 }
